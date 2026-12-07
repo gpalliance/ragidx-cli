@@ -55,6 +55,14 @@ class BuildSearchTest(unittest.TestCase):
             self.assertIn("upstream", Path(hit.path).read_text(encoding="utf-8").lower())
             self.assertTrue(hit.snippet)
 
+    def test_limit_below_one_returns_nothing(self):
+        index.build(self.root, self.db)
+        conn = index.connect(self.db)
+        try:
+            self.assertEqual(index.search(conn, "upstream", limit=0), [])
+        finally:
+            conn.close()
+
     def test_unknown_term_returns_nothing(self):
         index.build(self.root, self.db)
         conn = index.connect(self.db)
